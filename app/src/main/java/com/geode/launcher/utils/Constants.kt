@@ -3,15 +3,18 @@ package com.geode.launcher.utils
 import android.annotation.SuppressLint
 
 object Constants {
-    const val PACKAGE_NAME = "com.robtopx.geometryjump"
+    const val PACKAGE_NAME = "fun.jstland.justlandgdps"
 
     const val COCOS_LIB_NAME = "cocos2dcpp"
     const val FMOD_LIB_NAME = "fmod"
     const val LAUNCHER_FIX_LIB_NAME = "launcherfix"
 
-    // this value is hardcoded into GD
+    // the game's data path is hardcoded into its binary, so this must match the game's package name
     @SuppressLint("SdCardPath")
     const val GJ_DATA_DIR = "/data/data/${PACKAGE_NAME}"
+
+    // false: the upstream launcher's self-update would replace this build with the official APK
+    const val LAUNCHER_UPDATES_ENABLED = false
 
     // anything below this version code is blocked from opening the game
     const val SUPPORTED_VERSION_CODE_MIN = 37L

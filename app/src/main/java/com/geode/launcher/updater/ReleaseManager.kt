@@ -3,6 +3,7 @@ package com.geode.launcher.updater
 import android.content.Context
 import android.util.Log
 import com.geode.launcher.BuildConfig
+import com.geode.launcher.utils.Constants
 import com.geode.launcher.utils.DownloadUtils
 import com.geode.launcher.utils.GamePackageUtils
 import com.geode.launcher.utils.LaunchUtils
@@ -353,8 +354,8 @@ class ReleaseManager private constructor(
     }
 
     private suspend fun getLatestLauncherUpdate(): DownloadableLauncherRelease? {
-        if (BuildConfig.GOOGLE_PLAY_BUILD) {
-            // don't check for updates on Google Play builds
+        if (!Constants.LAUNCHER_UPDATES_ENABLED || BuildConfig.GOOGLE_PLAY_BUILD) {
+            // launcher updates are disabled (or unavailable on Google Play builds)
             return null
         }
 
@@ -367,7 +368,7 @@ class ReleaseManager private constructor(
     }
 
     suspend fun checkLauncherUpdate() {
-        if (BuildConfig.GOOGLE_PLAY_BUILD) return
+        if (!Constants.LAUNCHER_UPDATES_ENABLED || BuildConfig.GOOGLE_PLAY_BUILD) return
 
         val launcherRelease = getLatestLauncherUpdate() ?: return
 
@@ -385,7 +386,8 @@ class ReleaseManager private constructor(
     }
 
     fun checkCachedLauncherUpdate() {
-        if (BuildConfig.GOOGLE_PLAY_BUILD) return
+        // also stops a stale upstream version stored in prefs from showing an update prompt
+        if (!Constants.LAUNCHER_UPDATES_ENABLED || BuildConfig.GOOGLE_PLAY_BUILD) return
 
         val lastUpdate = PreferenceUtils.get(applicationContext)
             .getString(PreferenceUtils.Key.LAST_LAUNCHER_UPDATE) ?: return
