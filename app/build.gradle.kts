@@ -249,7 +249,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.geode.launcher"
+        applicationId = "fun.jstland.geode"
         minSdk = 24
         targetSdk = 37
         versionCode = 32
@@ -294,7 +294,7 @@ android {
 
         create("googlePlay") {
             dimension = "distribution"
-            applicationId = "com.geode.launcher.play"
+            applicationId = "fun.jstland.geode.play"
             buildConfigField("boolean", "GOOGLE_PLAY_BUILD", "true")
             buildConfigField("String", "PREBUNDLED_GEODE", "\"$currentGeodeVersion\"")
         }
