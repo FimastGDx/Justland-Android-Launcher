@@ -21,8 +21,8 @@ object Constants {
 
     // JustLand-hosted Geode loader (built in the geode fork, see build-docker.yml package-justland).
     // latestVersion.txt holds a version code; <GEODE_CDN_BASE>/<code>.geode is the archive for that code
-    const val GEODE_LATEST_VERSION_URL = "https://cdn.justland.fun/geode-sdk/latestVersion.txt"
     const val GEODE_CDN_BASE = "https://cdn.justland.fun/geode/geode-sdk"
+    const val GEODE_LATEST_VERSION_URL = "$GEODE_CDN_BASE/latestVersion.txt"
 
     // version code compiled into the loader this launcher expects; must match JUSTLAND_VERSION_CODE
     // in the geode fork's build-docker.yml and GEODE_CUSTOM_VERSION_CODE in loader/CMakeLists.txt
