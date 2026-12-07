@@ -19,6 +19,15 @@ object Constants {
     // official JustLand GDPS client, offered when it's not installed
     const val CLIENT_DOWNLOAD_URL = "https://cdn.justland.fun/justland-gdps-2.2091.apk"
 
+    // JustLand-hosted Geode loader (built in the geode fork, see build-docker.yml package-justland).
+    // latestVersion.txt holds a version code; <GEODE_CDN_BASE>/<code>.geode is the archive for that code
+    const val GEODE_LATEST_VERSION_URL = "https://cdn.justland.fun/geode-sdk/latestVersion.txt"
+    const val GEODE_CDN_BASE = "https://cdn.justland.fun/geode/geode-sdk"
+
+    // version code compiled into the loader this launcher expects; must match JUSTLAND_VERSION_CODE
+    // in the geode fork's build-docker.yml and GEODE_CUSTOM_VERSION_CODE in loader/CMakeLists.txt
+    const val BAKED_GEODE_VERSION = 1
+
     // anything below this version code is blocked from opening the game
     const val SUPPORTED_VERSION_CODE_MIN = 37L
 

@@ -433,6 +433,60 @@ class ReleaseManager private constructor(
         _uiState.tryEmit(ReleaseManagerState.Finished())
     }
 
+    /**
+     * Checks JustLand's CDN for a newer Geode loader and installs it. If a loader is
+     * already installed, a failed check or download keeps the game launchable.
+     */
+    private suspend fun checkJustlandGeode() {
+        skipStateUpdate = false
+        _uiState.value = ReleaseManagerState.InUpdateCheck
+
+        val installed = JustlandGeodeUpdater.installedFile(applicationContext).exists()
+
+        val latest = try {
+            JustlandGeodeUpdater.fetchLatestVersion(httpClient)
+        } catch (e: Exception) {
+            if (installed) {
+                Log.w("ReleaseManager", "Could not check for a Geode update: ${e.message}")
+                _uiState.value = ReleaseManagerState.Finished()
+            } else {
+                sendError(e)
+            }
+            return
+        }
+
+        PreferenceUtils.get(applicationContext)
+            .setLong(PreferenceUtils.Key.LAST_UPDATE_CHECK_TIME, Clock.System.now().toEpochMilliseconds())
+
+        if (!JustlandGeodeUpdater.needsUpdate(applicationContext, latest)) {
+            _uiState.value = ReleaseManagerState.Finished()
+            return
+        }
+
+        _uiState.value = ReleaseManagerState.InDownload(0, null)
+
+        try {
+            JustlandGeodeUpdater.download(applicationContext, httpClient, latest) { progress, outOf ->
+                if (!skipStateUpdate) {
+                    _uiState.value = ReleaseManagerState.InDownload(progress, outOf)
+                }
+            }
+        } catch (e: Exception) {
+            if (installed) {
+                Log.w("ReleaseManager", "Geode update failed, keeping installed loader: ${e.message}")
+                _uiState.value = ReleaseManagerState.Finished()
+            } else {
+                sendError(e)
+            }
+            return
+        }
+
+        PreferenceUtils.get(applicationContext)
+            .setInt(PreferenceUtils.Key.JUSTLAND_GEODE_VERSION, latest)
+
+        _uiState.value = ReleaseManagerState.Finished(true)
+    }
+
     private suspend fun checkForNewRelease(isManual: Boolean = false) {
         if (BuildConfig.GOOGLE_PLAY_BUILD) {
             _uiState.value = ReleaseManagerState.Finished()
@@ -445,6 +499,10 @@ class ReleaseManager private constructor(
             afterUseCachedUpdate()
             return
         }
+
+        // standard builds get the loader from JustLand's CDN, not the upstream GitHub index
+        checkJustlandGeode()
+        return
 
         val release = try {
             getLatestRelease()
