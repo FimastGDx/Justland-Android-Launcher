@@ -493,8 +493,6 @@ class ReleaseManager private constructor(
             return
         }
 
-        val sharedPreferences = PreferenceUtils.get(applicationContext)
-
         if (!isManual && shouldUseCache()) {
             afterUseCachedUpdate()
             return
@@ -502,46 +500,6 @@ class ReleaseManager private constructor(
 
         // standard builds get the loader from JustLand's CDN, not the upstream GitHub index
         checkJustlandGeode()
-        return
-
-        val release = try {
-            getLatestRelease()
-        } catch (e: Exception) {
-            sendError(e)
-            return
-        }
-
-        checkLauncherUpdate()
-
-        if (release == null) {
-            val currentTime = Clock.System.now().toEpochMilliseconds()
-            sharedPreferences.setLong(PreferenceUtils.Key.LAST_UPDATE_CHECK_TIME, currentTime)
-
-            sendError(UpdateException(UpdateException.Reason.NO_RELEASE_FOUND))
-            return
-        }
-
-        val currentVersion = sharedPreferences.getLong(PreferenceUtils.Key.CURRENT_VERSION_TIMESTAMP)
-        val latestVersion = release.getDescriptor()
-
-        // check if an update is needed
-        if (latestVersion == currentVersion && !fileWasExternallyModified()) {
-            val currentTime = Clock.System.now().toEpochMilliseconds()
-            sharedPreferences.setLong(PreferenceUtils.Key.LAST_UPDATE_CHECK_TIME, currentTime)
-
-            _uiState.value = ReleaseManagerState.Finished()
-            return
-        }
-
-        val allowOverwriting = !sharedPreferences.getBoolean(PreferenceUtils.Key.DEVELOPER_MODE) || isManual
-
-        // check if the file was externally modified
-        if (!allowOverwriting && fileWasExternallyModified(true)) {
-            sendError(UpdateException(UpdateException.Reason.EXTERNAL_FILE_IN_USE))
-            return
-        }
-
-        performUpdate(release)
     }
 
     private fun updatePreferences(release: Downloadable) {
