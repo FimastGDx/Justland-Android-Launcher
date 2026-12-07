@@ -16,6 +16,9 @@ object Constants {
     // false: the upstream launcher's self-update would replace this build with the official APK
     const val LAUNCHER_UPDATES_ENABLED = false
 
+    // official JustLand GDPS client, offered when it's not installed
+    const val CLIENT_DOWNLOAD_URL = "https://cdn.justland.fun/justland-gdps-2.2091.apk"
+
     // anything below this version code is blocked from opening the game
     const val SUPPORTED_VERSION_CODE_MIN = 37L
 

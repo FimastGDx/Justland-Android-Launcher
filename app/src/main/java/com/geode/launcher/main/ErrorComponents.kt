@@ -366,7 +366,7 @@ fun DownloadRecommendation(needsUniversal: Boolean, modifier: Modifier = Modifie
         Text("\u2022\u00A0\u00A0$reinstallText")
 
         if (showDownload) {
-            GooglePlayBadge()
+            DownloadClientButton()
         }
 
         Text("\u2022\u00A0\u00A0$recommendationText")

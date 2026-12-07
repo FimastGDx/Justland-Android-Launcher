@@ -13,15 +13,45 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = Orange80,
+    onPrimary = OnOrange80,
+    primaryContainer = OrangeContainer80,
+    onPrimaryContainer = OnOrangeContainer80,
+    secondary = Brown80,
+    onSecondary = OnBrown80,
+    secondaryContainer = BrownContainer80,
+    onSecondaryContainer = OnBrownContainer80,
+    tertiary = Ember80,
+    onTertiary = OnEmber80,
+    tertiaryContainer = EmberContainer80,
+    onTertiaryContainer = OnEmberContainer80,
+    background = Surface80,
+    surface = Surface80,
+    surfaceVariant = SurfaceVariant80,
+    onSurfaceVariant = OnSurfaceVariant80,
+    outline = Outline80,
+    surfaceTint = Orange80
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = Orange40,
+    onPrimary = OnOrange40,
+    primaryContainer = OrangeContainer40,
+    onPrimaryContainer = OnOrangeContainer40,
+    secondary = Brown40,
+    onSecondary = OnBrown40,
+    secondaryContainer = BrownContainer40,
+    onSecondaryContainer = OnBrownContainer40,
+    tertiary = Ember40,
+    onTertiary = OnEmber40,
+    tertiaryContainer = EmberContainer40,
+    onTertiaryContainer = OnEmberContainer40,
+    background = Surface40,
+    surface = Surface40,
+    surfaceVariant = SurfaceVariant40,
+    onSurfaceVariant = OnSurfaceVariant40,
+    outline = Outline40,
+    surfaceTint = Orange40
 )
 
 enum class Theme {

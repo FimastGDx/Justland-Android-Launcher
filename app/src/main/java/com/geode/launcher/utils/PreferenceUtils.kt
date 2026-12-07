@@ -158,6 +158,8 @@ class PreferenceUtils(private val sharedPreferences: SharedPreferences) {
     private fun defaultValueForBooleanKey(key: Key): Boolean {
         return when (key) {
             Key.UPDATE_AUTOMATICALLY -> true
+            // dynamic (wallpaper) colors off by default so the JustLand orange palette is used
+            Key.DISABLE_USER_THEME -> true
             Key.DEVELOPER_MODE -> BuildConfig.DEBUG
             else -> false
         }

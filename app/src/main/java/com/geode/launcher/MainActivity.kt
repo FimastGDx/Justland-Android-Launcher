@@ -406,7 +406,7 @@ fun LaunchProgressCard(
                     val showDownload = remember { GamePackageUtils.showDownloadBadge(context.packageManager) }
 
                     if (showDownload) {
-                        GooglePlayBadge(modifier = Modifier.align(Alignment.CenterHorizontally))
+                        DownloadClientButton(modifier = Modifier.align(Alignment.CenterHorizontally))
                     }
                 }
 
@@ -499,43 +499,8 @@ data class BrandPalette(
 )
 
 val geodeColorPalette = BrandPalette(
-    animatedIcon = AnimatedIconSpec(
-        lightPalette = ColorPalette(
-            outerColors = listOf(
-                0.0f to Color(0xfff5b11d),
-                0.10f to Color(0xfff0834d),
-                0.24f to Color(0xffe85f6b),
-                0.49f to Color(0xffc9659e),
-                1.0f to Color(0xffb9588f)
-            ),
-            innerColors = listOf(
-                0.48f to Color(0xfff2ce00),
-                0.63f to Color(0xfff4b97e),
-                0.73f to Color(0xfff7b66a),
-                1.0f to Color(0xffeb8fac)
-            )
-        ),
-        darkPalette = ColorPalette(
-            outerColors = listOf(
-                0.0f to Color(0xfffffdff),
-                0.08f to Color(0xffF2EAF5),
-                0.12f to Color(0xffEDE5EF),
-                0.31f to Color(0xffCDB5CD),
-                0.49f to Color(0xffBA9BBC),
-                1.0f to Color(0xff8D7ACF),
-            ),
-            innerColors = listOf(
-                0.48f to Color(0xffffffff),
-                0.63f to Color(0xfff5e4c2),
-                0.73f to Color(0xffe5c7ad),
-                1.0f to Color(0xffb790a9),
-            )
-        ),
-        innerId = R.drawable.geode_monochrome_inner,
-        outerId = R.drawable.geode_monochrome_outer,
-    ),
-    darkLogo = R.drawable.geode_base,
-    lightLogo = R.drawable.geode_base_light,
+    darkLogo = R.drawable.justland_logo,
+    lightLogo = R.drawable.justland_logo,
     title = R.string.launcher_title,
     titleFont = launcherTitleStyle
 )
