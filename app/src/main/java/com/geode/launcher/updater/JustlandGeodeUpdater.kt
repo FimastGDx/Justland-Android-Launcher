@@ -44,8 +44,7 @@ object JustlandGeodeUpdater {
     }
 
     fun installedVersion(context: Context): Int {
-        val stored = PreferenceUtils.get(context).getInt(PreferenceUtils.Key.JUSTLAND_GEODE_VERSION)
-        return maxOf(Constants.BAKED_GEODE_VERSION, stored)
+        return PreferenceUtils.get(context).getInt(PreferenceUtils.Key.JUSTLAND_GEODE_VERSION)
     }
 
     /**

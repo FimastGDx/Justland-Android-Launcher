@@ -15,7 +15,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val currentGeodeVersion = "6.0.0"
+val currentGeodeVersion = "6.1.0"
 
 abstract class DownloadVersionMetadataTask : DefaultTask() {
     @get:Input
@@ -252,8 +252,8 @@ android {
         applicationId = "fun.jstland.geode"
         minSdk = 24
         targetSdk = 37
-        versionCode = 32
-        versionName = "1.9.1"
+        versionCode = 33
+        versionName = "1.9.2"
 
         vectorDrawables {
             useSupportLibrary = true

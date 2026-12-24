@@ -24,9 +24,17 @@ object Constants {
     const val GEODE_CDN_BASE = "https://cdn.justland.fun/geode/geode-sdk"
     const val GEODE_LATEST_VERSION_URL = "$GEODE_CDN_BASE/latestVersion.txt"
 
+    // JustLand mod (fimastgd.justland), updated on the CDN the same way as the loader:
+    // latestVersion.txt holds a version code; <JUSTLAND_MOD_CDN_BASE>/<code>.geode is the archive
+    const val JUSTLAND_MOD_CDN_BASE = "https://cdn.justland.fun/geode/justlandmod"
+    const val JUSTLAND_MOD_LATEST_VERSION_URL = "$JUSTLAND_MOD_CDN_BASE/latestVersion.txt"
+
+    // version code of the copy bundled in assets/mods, used as a fallback when offline
+    const val BAKED_JUSTLAND_MOD_VERSION = 1
+
     // version code compiled into the loader this launcher expects; must match JUSTLAND_VERSION_CODE
     // in the geode fork's build-docker.yml and GEODE_CUSTOM_VERSION_CODE in loader/CMakeLists.txt
-    const val BAKED_GEODE_VERSION = 1
+    const val BAKED_GEODE_VERSION = 3
 
     // anything below this version code is blocked from opening the game
     const val SUPPORTED_VERSION_CODE_MIN = 37L

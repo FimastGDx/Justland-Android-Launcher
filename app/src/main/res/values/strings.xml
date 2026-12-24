@@ -157,8 +157,6 @@
     <string name="preference_theme_light">Light</string>
     <string name="preference_theme_dark">Dark</string>
     <string name="preference_black_background_name">Black background in dark theme</string>
-    <string name="preference_disable_styles">Disable custom styling</string>
-    <string name="preference_set_application_icon">Application icon</string>
     <string name="preference_force_hrr">Force maximum refresh rate</string>
     <string name="preference_enable_redesign">✨ Enable UI refresh</string>
     <string name="preference_disable_redesign">Disable UI refresh</string>
@@ -332,17 +330,12 @@
     <string name="application_crashes_clear_indicator">Ignore last crash</string>
     <string name="application_crashes_create_indicator">Fake crash</string>
 
-    <!-- ApplicationIconActivity strings -->
-    <string name="title_activity_application_icon">Application icons</string>
-    <string name="application_icon_set_failed">Failed to change icon.</string>
     <string name="application_icon_default">Default</string>
     <string name="application_icon_geode">Geode</string>
     <string name="application_icon_pride">Pride</string>
     <string name="application_icon_trans">Transgender</string>
     <string name="application_icon_sapphire">Sapphire</string>
     <string name="application_icon_green">Android</string>
-    <string name="application_icon_confirm">Change icon to %1$s?</string>
-    <string name="application_icon_confirm_description">Geode Launcher will close itself to change the application icon.</string>
 
     <!-- GeodeLogsListingActivity strings -->
     <string name="title_activity_geode_logs">Geode logs</string>

@@ -93,10 +93,8 @@ import com.geode.launcher.ui.theme.Typography
 import com.geode.launcher.ui.theme.robotoMonoFamily
 import com.geode.launcher.updater.ReleaseManager
 import com.geode.launcher.updater.ReleaseViewModel
-import com.geode.launcher.utils.ApplicationIcon
 import com.geode.launcher.utils.Constants
 import com.geode.launcher.utils.GamePackageUtils
-import com.geode.launcher.utils.IconUtils
 import com.geode.launcher.utils.LaunchUtils
 import com.geode.launcher.utils.PreferenceUtils
 import kotlinx.coroutines.launch
@@ -116,10 +114,9 @@ class SettingsActivity : ComponentActivity() {
             val theme = Theme.fromInt(themeOption)
 
             val backgroundOption by PreferenceUtils.useBooleanPreference(PreferenceUtils.Key.BLACK_BACKGROUND)
-            val dynamicColorOption by PreferenceUtils.useBooleanPreference(PreferenceUtils.Key.DISABLE_USER_THEME)
 
             CompositionLocalProvider(LocalTheme provides theme) {
-                GeodeLauncherTheme(theme = theme, blackBackground = backgroundOption, dynamicColor = !dynamicColorOption) {
+                GeodeLauncherTheme(theme = theme, blackBackground = backgroundOption) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
@@ -393,32 +390,6 @@ fun GeneralSettingsGroup() {
             title = stringResource(R.string.preference_black_background_name),
             preferenceKey = PreferenceUtils.Key.BLACK_BACKGROUND
         )
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            SettingsCard(
-                title = stringResource(R.string.preference_disable_styles),
-                preferenceKey = PreferenceUtils.Key.DISABLE_USER_THEME
-            )
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val currentIcon by PreferenceUtils.useStringPreference(PreferenceUtils.Key.SELECTED_ICON)
-            val iconName = remember(currentIcon) {
-                IconUtils.getIconDetails(
-                    ApplicationIcon.fromId(currentIcon ?: "default")
-                ).nameId
-            }
-
-            OptionsButton(
-                title = stringResource(R.string.preference_set_application_icon),
-                onClick = {
-                    val launchIntent = Intent(context, ApplicationIconActivity::class.java)
-                    context.startActivity(launchIntent)
-                },
-                description = stringResource(iconName),
-                displayInline = true,
-            )
-        }
 
         OptionsButton(
             title = stringResource(R.string.preferences_open_file_manager),

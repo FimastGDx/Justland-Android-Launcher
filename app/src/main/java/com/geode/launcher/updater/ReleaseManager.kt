@@ -434,57 +434,84 @@ class ReleaseManager private constructor(
     }
 
     /**
-     * Checks JustLand's CDN for a newer Geode loader and installs it. If a loader is
-     * already installed, a failed check or download keeps the game launchable.
+     * Checks JustLand's CDN for newer Geode loader and JustLand mod builds and installs
+     * them. A failed loader check or download keeps an installed loader launchable, and
+     * a failed mod update keeps the installed (or bundled) mod.
      */
     private suspend fun checkJustlandGeode() {
         skipStateUpdate = false
         _uiState.value = ReleaseManagerState.InUpdateCheck
 
+        var hasUpdated = false
         val installed = JustlandGeodeUpdater.installedFile(applicationContext).exists()
 
         val latest = try {
             JustlandGeodeUpdater.fetchLatestVersion(httpClient)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            if (installed) {
-                Log.w("ReleaseManager", "Could not check for a Geode update: ${e.message}")
-                _uiState.value = ReleaseManagerState.Finished()
-            } else {
+            if (!installed) {
                 sendError(e)
+                return
             }
-            return
+            Log.w("ReleaseManager", "Could not check for a Geode update: ${e.message}")
+            null
         }
 
-        PreferenceUtils.get(applicationContext)
-            .setLong(PreferenceUtils.Key.LAST_UPDATE_CHECK_TIME, Clock.System.now().toEpochMilliseconds())
+        if (latest != null) {
+            PreferenceUtils.get(applicationContext)
+                .setLong(PreferenceUtils.Key.LAST_UPDATE_CHECK_TIME, Clock.System.now().toEpochMilliseconds())
 
-        if (!JustlandGeodeUpdater.needsUpdate(applicationContext, latest)) {
-            _uiState.value = ReleaseManagerState.Finished()
-            return
-        }
+            if (JustlandGeodeUpdater.needsUpdate(applicationContext, latest)) {
+                _uiState.value = ReleaseManagerState.InDownload(0, null)
 
-        _uiState.value = ReleaseManagerState.InDownload(0, null)
+                try {
+                    JustlandGeodeUpdater.download(applicationContext, httpClient, latest) { progress, outOf ->
+                        if (!skipStateUpdate) {
+                            _uiState.value = ReleaseManagerState.InDownload(progress, outOf)
+                        }
+                    }
 
-        try {
-            JustlandGeodeUpdater.download(applicationContext, httpClient, latest) { progress, outOf ->
-                if (!skipStateUpdate) {
-                    _uiState.value = ReleaseManagerState.InDownload(progress, outOf)
+                    PreferenceUtils.get(applicationContext)
+                        .setInt(PreferenceUtils.Key.JUSTLAND_GEODE_VERSION, latest)
+
+                    hasUpdated = true
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (!installed) {
+                        sendError(e)
+                        return
+                    }
+                    Log.w("ReleaseManager", "Geode update failed, keeping installed loader: ${e.message}")
                 }
             }
-        } catch (e: Exception) {
-            if (installed) {
-                Log.w("ReleaseManager", "Geode update failed, keeping installed loader: ${e.message}")
-                _uiState.value = ReleaseManagerState.Finished()
-            } else {
-                sendError(e)
-            }
-            return
         }
 
-        PreferenceUtils.get(applicationContext)
-            .setInt(PreferenceUtils.Key.JUSTLAND_GEODE_VERSION, latest)
+        // justlandmod is mandatory and bundled in the launcher, so a failed update is never fatal
+        try {
+            val latestMod = JustlandModUpdater.fetchLatestVersion(httpClient)
+            if (JustlandModUpdater.needsUpdate(applicationContext, latestMod)) {
+                _uiState.value = ReleaseManagerState.InDownload(0, null)
 
-        _uiState.value = ReleaseManagerState.Finished(true)
+                JustlandModUpdater.download(applicationContext, httpClient, latestMod) { progress, outOf ->
+                    if (!skipStateUpdate) {
+                        _uiState.value = ReleaseManagerState.InDownload(progress, outOf)
+                    }
+                }
+
+                PreferenceUtils.get(applicationContext)
+                    .setInt(PreferenceUtils.Key.JUSTLAND_MOD_VERSION, latestMod)
+
+                hasUpdated = true
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("ReleaseManager", "JustLand mod update failed, keeping installed mod: ${e.message}")
+        }
+
+        _uiState.value = ReleaseManagerState.Finished(hasUpdated)
     }
 
     private suspend fun checkForNewRelease(isManual: Boolean = false) {

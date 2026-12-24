@@ -106,11 +106,6 @@
             android:theme="@style/Theme.GeodeLauncher">
         </activity>
         <activity
-            android:name=".preferences.ApplicationIconActivity"
-            android:exported="false"
-            android:label="@string/title_activity_application_icon"
-            android:theme="@style/Theme.GeodeLauncher" />
-        <activity
             android:name=".preferences.SettingsActivity"
             android:exported="true"
             android:label="@string/title_activity_settings"

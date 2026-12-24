@@ -146,7 +146,6 @@ class PreferenceUtils(private val sharedPreferences: SharedPreferences) {
         SCREEN_ZOOM,
         SCREEN_ZOOM_FIT,
         LIMIT_FRAME_RATE,
-        DISABLE_USER_THEME,
         SELECTED_ICON,
         WAIT_PERIOD,
         LAST_UPDATE_CHECK_TIME,
@@ -154,13 +153,12 @@ class PreferenceUtils(private val sharedPreferences: SharedPreferences) {
         DISABLE_UPDATE_CACHE,
         PREBUNDLED_GEODE_MIGRATION_PERFORMED,
         JUSTLAND_GEODE_VERSION,
+        JUSTLAND_MOD_VERSION,
     }
 
     private fun defaultValueForBooleanKey(key: Key): Boolean {
         return when (key) {
             Key.UPDATE_AUTOMATICALLY -> true
-            // dynamic (wallpaper) colors off by default so the JustLand orange palette is used
-            Key.DISABLE_USER_THEME -> true
             Key.DEVELOPER_MODE -> BuildConfig.DEBUG
             else -> false
         }
@@ -200,7 +198,6 @@ class PreferenceUtils(private val sharedPreferences: SharedPreferences) {
             Key.SCREEN_ZOOM -> "PreferenceScreenZoom"
             Key.SCREEN_ZOOM_FIT -> "PreferenceScreenZoomFit"
             Key.LIMIT_FRAME_RATE -> "PreferenceLimitFrameRate"
-            Key.DISABLE_USER_THEME -> "PreferenceDisableUserTheme"
             Key.SELECTED_ICON -> "PreferenceSelectedIcon"
             Key.WAIT_PERIOD -> "PreferenceWaitPeriod"
             Key.LAST_UPDATE_CHECK_TIME -> "PreferenceLastUpdateCheckTime"
@@ -208,6 +205,7 @@ class PreferenceUtils(private val sharedPreferences: SharedPreferences) {
             Key.DISABLE_UPDATE_CACHE -> "PreferenceDisableUpdateCache"
             Key.PREBUNDLED_GEODE_MIGRATION_PERFORMED -> "PreferencePrebundledGeodeMigrationPerformed"
             Key.JUSTLAND_GEODE_VERSION -> "PreferenceJustlandGeodeVersion"
+            Key.JUSTLAND_MOD_VERSION -> "PreferenceJustlandModVersion"
             // Key.RELEASE_CHANNEL -> "PreferenceReleaseChannel"
             // Key.LAST_DISMISSED_UPDATE -> "PreferenceLastDismissedUpdate"
             // Key.FORCE_HRR -> "PreferenceForceHighRefreshRate"

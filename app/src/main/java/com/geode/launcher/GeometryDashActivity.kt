@@ -28,6 +28,7 @@ import com.customRobTop.BaseRobTopActivity
 import com.customRobTop.JniToCpp
 import com.geode.launcher.main.LaunchNotification
 import com.geode.launcher.main.determineDisplayedCards
+import com.geode.launcher.updater.JustlandModUpdater
 import com.geode.launcher.utils.Constants
 import com.geode.launcher.utils.ConstrainedFrameLayout
 import com.geode.launcher.utils.DownloadUtils
@@ -692,9 +693,23 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
         modListing?.forEach { fileName ->
             if (fileName.endsWith(".geode")) {
                 val modOutput = File(modDirectory, fileName)
+                val preferences = PreferenceUtils.get(this)
+                val isJustlandMod = fileName == JustlandModUpdater.MOD_FILENAME
+
+                if (isJustlandMod) {
+                    val stored = preferences.getInt(PreferenceUtils.Key.JUSTLAND_MOD_VERSION)
+                    // keep the copy installed/updated by JustlandModUpdater
+                    if (modOutput.exists() && stored >= Constants.BAKED_JUSTLAND_MOD_VERSION) {
+                        return@forEach
+                    }
+                }
 
                 val mod = assets.open("$internalModBase/$fileName")
                 DownloadUtils.copyFile(mod, modOutput.outputStream())
+
+                if (isJustlandMod) {
+                    preferences.setInt(PreferenceUtils.Key.JUSTLAND_MOD_VERSION, Constants.BAKED_JUSTLAND_MOD_VERSION)
+                }
 
                 println("Copied internal mod $fileName")
             }
