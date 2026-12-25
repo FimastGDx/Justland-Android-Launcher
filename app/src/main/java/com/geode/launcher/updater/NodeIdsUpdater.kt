@@ -3,6 +3,7 @@ package com.geode.launcher.updater
 import android.content.Context
 import com.geode.launcher.utils.Constants
 import com.geode.launcher.utils.DownloadUtils
+import com.geode.launcher.utils.GeodeArchive
 import com.geode.launcher.utils.LaunchUtils
 import com.geode.launcher.utils.PreferenceUtils
 import com.geode.launcher.utils.ProgressCallback
@@ -10,15 +11,12 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.okio.decodeFromBufferedSource
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.coroutines.executeAsync
 import java.io.File
 import java.io.IOException
-import java.util.zip.ZipFile
 
 /**
  * Keeps the mandatory Node IDs mod (geode.node-ids) up to date from the official Geode index.
@@ -87,32 +85,12 @@ object NodeIdsUpdater {
     }
 
     fun isValidMod(file: File): Boolean {
-        if (!file.exists()) return false
-        return try {
-            ZipFile(file).use { zip -> zip.getEntry("mod.json") != null }
-        } catch (_: IOException) {
-            false
-        }
+        return GeodeArchive.isValidMod(file)
     }
 
     /** Reads the version from the installed archive's mod.json, falling back to preferences. */
     fun installedVersion(context: Context): String {
-        val file = installedFile(context)
-        if (file.exists()) {
-            try {
-                ZipFile(file).use { zip ->
-                    val entry = zip.getEntry("mod.json")
-                    if (entry != null) {
-                        val text = zip.getInputStream(entry).bufferedReader().use { it.readText() }
-                        val version = Json.parseToJsonElement(text)
-                            .jsonObject["version"]?.jsonPrimitive?.content
-                        if (!version.isNullOrBlank()) return version
-                    }
-                }
-            } catch (_: Exception) {
-                // fall back to the stored preference below
-            }
-        }
+        GeodeArchive.readModVersion(installedFile(context))?.let { return it }
         return PreferenceUtils.get(context).getString(PreferenceUtils.Key.NODE_IDS_VERSION) ?: ""
     }
 
@@ -169,10 +147,8 @@ object NodeIdsUpdater {
             }
 
             // only replace the working mod with something that is actually a Geode mod archive
-            ZipFile(tmpFile).use { zip ->
-                if (zip.getEntry("mod.json") == null) {
-                    throw IOException("mod.json is missing from the Node IDs archive")
-                }
+            if (!GeodeArchive.isValidMod(tmpFile)) {
+                throw IOException("downloaded Node IDs archive has no readable mod.json")
             }
 
             val target = installedFile(context)

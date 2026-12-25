@@ -488,6 +488,17 @@ class ReleaseManager private constructor(
             }
         }
 
+        // remember the installed loader hash so the update cache can actually hit later
+        LaunchUtils.getInstalledGeodePath(applicationContext)?.let { loaderFile ->
+            try {
+                PreferenceUtils.get(applicationContext).setString(
+                    PreferenceUtils.Key.CURRENT_RELEASE_MODIFIED,
+                    computeFileHash(loaderFile)
+                )
+            } catch (_: Exception) {
+            }
+        }
+
         // justlandmod is mandatory and bundled in the launcher, so a failed update is never fatal
         try {
             val latestMod = JustlandModUpdater.fetchLatestVersion(httpClient)
@@ -582,6 +593,8 @@ class ReleaseManager private constructor(
     }
 
     private fun getGeodeOutputPath(): File {
+        LaunchUtils.getInstalledGeodePath(applicationContext)?.let { return it }
+
         val geodeName = LaunchUtils.geodeFilename
         val geodeDirectory = LaunchUtils.getBaseDirectory(applicationContext)
 

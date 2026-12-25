@@ -3,6 +3,7 @@ package com.geode.launcher.updater
 import android.content.Context
 import com.geode.launcher.utils.Constants
 import com.geode.launcher.utils.DownloadUtils
+import com.geode.launcher.utils.GeodeArchive
 import com.geode.launcher.utils.LaunchUtils
 import com.geode.launcher.utils.PreferenceUtils
 import com.geode.launcher.utils.ProgressCallback
@@ -11,7 +12,6 @@ import okhttp3.Request
 import okhttp3.coroutines.executeAsync
 import java.io.File
 import java.io.IOException
-import java.util.zip.ZipFile
 
 /**
  * Keeps the mandatory JustLand mod (fimastgd.justland) up to date from JustLand's CDN.
@@ -52,12 +52,7 @@ object JustlandModUpdater {
     }
 
     fun isValidMod(file: File): Boolean {
-        if (!file.exists()) return false
-        return try {
-            ZipFile(file).use { zip -> zip.getEntry("mod.json") != null }
-        } catch (_: IOException) {
-            false
-        }
+        return GeodeArchive.isValidMod(file)
     }
 
     /** Remembers which CDN version code is installed, both in the mods dir and in preferences. */
@@ -103,10 +98,8 @@ object JustlandModUpdater {
             )
 
             // only replace the working mod with something that is actually a Geode mod archive
-            ZipFile(tmpFile).use { zip ->
-                if (zip.getEntry("mod.json") == null) {
-                    throw IOException("mod.json is missing from the JustLand mod archive")
-                }
+            if (!GeodeArchive.isValidMod(tmpFile)) {
+                throw IOException("downloaded JustLand mod archive has no readable mod.json")
             }
 
             val target = installedFile(context)
