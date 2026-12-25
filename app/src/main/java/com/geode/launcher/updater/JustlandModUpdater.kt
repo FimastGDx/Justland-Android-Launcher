@@ -22,6 +22,7 @@ import java.util.zip.ZipFile
  */
 object JustlandModUpdater {
     const val MOD_FILENAME = "fimastgd.justland.geode"
+    private const val VERSION_FILENAME = ".fimastgd.justland.version"
 
     suspend fun fetchLatestVersion(httpClient: OkHttpClient): Int {
         val request = Request.Builder()
@@ -46,8 +47,37 @@ object JustlandModUpdater {
         return File(modsDirectory(context), MOD_FILENAME)
     }
 
+    private fun versionFile(context: Context): File {
+        return File(modsDirectory(context), VERSION_FILENAME)
+    }
+
+    fun isValidMod(file: File): Boolean {
+        if (!file.exists()) return false
+        return try {
+            ZipFile(file).use { zip -> zip.getEntry("mod.json") != null }
+        } catch (_: IOException) {
+            false
+        }
+    }
+
+    /** Remembers which CDN version code is installed, both in the mods dir and in preferences. */
+    fun recordInstalledVersion(context: Context, version: Int) {
+        try {
+            versionFile(context).writeText(version.toString())
+        } catch (_: IOException) {
+            // the preference below is still a valid fallback
+        }
+        PreferenceUtils.get(context).setInt(PreferenceUtils.Key.JUSTLAND_MOD_VERSION, version)
+    }
+
     fun installedVersion(context: Context): Int {
-        return PreferenceUtils.get(context).getInt(PreferenceUtils.Key.JUSTLAND_MOD_VERSION)
+        val fromFile = try {
+            versionFile(context).takeIf { it.exists() }?.readText()?.trim()?.toIntOrNull() ?: 0
+        } catch (_: IOException) {
+            0
+        }
+        val fromPrefs = PreferenceUtils.get(context).getInt(PreferenceUtils.Key.JUSTLAND_MOD_VERSION)
+        return maxOf(fromFile, fromPrefs)
     }
 
     fun needsUpdate(context: Context, latest: Int): Boolean {
@@ -83,6 +113,8 @@ object JustlandModUpdater {
             if (!tmpFile.renameTo(target)) {
                 tmpFile.copyTo(target, overwrite = true)
             }
+
+            recordInstalledVersion(context, version)
         } finally {
             tmpFile.delete()
         }

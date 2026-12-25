@@ -698,19 +698,15 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
                 val isJustlandMod = fileName == JustlandModUpdater.MOD_FILENAME
                 val isNodeIdsMod = fileName == NodeIdsUpdater.MOD_FILENAME
 
-                if (isJustlandMod) {
-                    val stored = preferences.getInt(PreferenceUtils.Key.JUSTLAND_MOD_VERSION)
+                if (isJustlandMod && JustlandModUpdater.isValidMod(modOutput)) {
                     // keep the copy installed/updated by JustlandModUpdater
-                    if (modOutput.exists() && stored >= Constants.BAKED_JUSTLAND_MOD_VERSION) {
-                        return@forEach
-                    }
+                    return@forEach
                 }
 
-                if (isNodeIdsMod) {
-                    val stored = preferences.getString(PreferenceUtils.Key.NODE_IDS_VERSION)
+                if (isNodeIdsMod && NodeIdsUpdater.isValidMod(modOutput)) {
+                    val stored = NodeIdsUpdater.installedVersion(this)
                     // keep the copy installed/updated by NodeIdsUpdater
-                    if (modOutput.exists() && !stored.isNullOrBlank() &&
-                        NodeIdsUpdater.compareVersions(stored, Constants.BAKED_NODE_IDS_VERSION) >= 0) {
+                    if (NodeIdsUpdater.compareVersions(stored, Constants.BAKED_NODE_IDS_VERSION) >= 0) {
                         return@forEach
                     }
                 }
@@ -719,7 +715,7 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
                 DownloadUtils.copyFile(mod, modOutput.outputStream())
 
                 if (isJustlandMod) {
-                    preferences.setInt(PreferenceUtils.Key.JUSTLAND_MOD_VERSION, Constants.BAKED_JUSTLAND_MOD_VERSION)
+                    JustlandModUpdater.recordInstalledVersion(this, Constants.BAKED_JUSTLAND_MOD_VERSION)
                 }
 
                 if (isNodeIdsMod) {

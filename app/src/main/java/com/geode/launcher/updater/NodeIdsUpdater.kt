@@ -10,6 +10,8 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.okio.decodeFromBufferedSource
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -84,7 +86,33 @@ object NodeIdsUpdater {
         return File(modsDirectory(context), MOD_FILENAME)
     }
 
+    fun isValidMod(file: File): Boolean {
+        if (!file.exists()) return false
+        return try {
+            ZipFile(file).use { zip -> zip.getEntry("mod.json") != null }
+        } catch (_: IOException) {
+            false
+        }
+    }
+
+    /** Reads the version from the installed archive's mod.json, falling back to preferences. */
     fun installedVersion(context: Context): String {
+        val file = installedFile(context)
+        if (file.exists()) {
+            try {
+                ZipFile(file).use { zip ->
+                    val entry = zip.getEntry("mod.json")
+                    if (entry != null) {
+                        val text = zip.getInputStream(entry).bufferedReader().use { it.readText() }
+                        val version = Json.parseToJsonElement(text)
+                            .jsonObject["version"]?.jsonPrimitive?.content
+                        if (!version.isNullOrBlank()) return version
+                    }
+                }
+            } catch (_: Exception) {
+                // fall back to the stored preference below
+            }
+        }
         return PreferenceUtils.get(context).getString(PreferenceUtils.Key.NODE_IDS_VERSION) ?: ""
     }
 
@@ -151,6 +179,8 @@ object NodeIdsUpdater {
             if (!tmpFile.renameTo(target)) {
                 tmpFile.copyTo(target, overwrite = true)
             }
+
+            PreferenceUtils.get(context).setString(PreferenceUtils.Key.NODE_IDS_VERSION, latest.version)
         } finally {
             tmpFile.delete()
         }
