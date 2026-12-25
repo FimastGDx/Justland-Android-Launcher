@@ -252,8 +252,8 @@ android {
         applicationId = "fun.jstland.geode"
         minSdk = 24
         targetSdk = 37
-        versionCode = 33
-        versionName = "1.9.2"
+        versionCode = 34
+        versionName = "1.9.3"
 
         vectorDrawables {
             useSupportLibrary = true

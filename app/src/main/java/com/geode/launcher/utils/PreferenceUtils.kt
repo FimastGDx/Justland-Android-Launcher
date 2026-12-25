@@ -154,6 +154,7 @@ class PreferenceUtils(private val sharedPreferences: SharedPreferences) {
         PREBUNDLED_GEODE_MIGRATION_PERFORMED,
         JUSTLAND_GEODE_VERSION,
         JUSTLAND_MOD_VERSION,
+        NODE_IDS_VERSION,
     }
 
     private fun defaultValueForBooleanKey(key: Key): Boolean {
@@ -206,6 +207,7 @@ class PreferenceUtils(private val sharedPreferences: SharedPreferences) {
             Key.PREBUNDLED_GEODE_MIGRATION_PERFORMED -> "PreferencePrebundledGeodeMigrationPerformed"
             Key.JUSTLAND_GEODE_VERSION -> "PreferenceJustlandGeodeVersion"
             Key.JUSTLAND_MOD_VERSION -> "PreferenceJustlandModVersion"
+            Key.NODE_IDS_VERSION -> "PreferenceNodeIdsVersion"
             // Key.RELEASE_CHANNEL -> "PreferenceReleaseChannel"
             // Key.LAST_DISMISSED_UPDATE -> "PreferenceLastDismissedUpdate"
             // Key.FORCE_HRR -> "PreferenceForceHighRefreshRate"

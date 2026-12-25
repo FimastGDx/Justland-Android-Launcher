@@ -29,6 +29,7 @@ import com.customRobTop.JniToCpp
 import com.geode.launcher.main.LaunchNotification
 import com.geode.launcher.main.determineDisplayedCards
 import com.geode.launcher.updater.JustlandModUpdater
+import com.geode.launcher.updater.NodeIdsUpdater
 import com.geode.launcher.utils.Constants
 import com.geode.launcher.utils.ConstrainedFrameLayout
 import com.geode.launcher.utils.DownloadUtils
@@ -695,6 +696,7 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
                 val modOutput = File(modDirectory, fileName)
                 val preferences = PreferenceUtils.get(this)
                 val isJustlandMod = fileName == JustlandModUpdater.MOD_FILENAME
+                val isNodeIdsMod = fileName == NodeIdsUpdater.MOD_FILENAME
 
                 if (isJustlandMod) {
                     val stored = preferences.getInt(PreferenceUtils.Key.JUSTLAND_MOD_VERSION)
@@ -704,11 +706,24 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
                     }
                 }
 
+                if (isNodeIdsMod) {
+                    val stored = preferences.getString(PreferenceUtils.Key.NODE_IDS_VERSION)
+                    // keep the copy installed/updated by NodeIdsUpdater
+                    if (modOutput.exists() && !stored.isNullOrBlank() &&
+                        NodeIdsUpdater.compareVersions(stored, Constants.BAKED_NODE_IDS_VERSION) >= 0) {
+                        return@forEach
+                    }
+                }
+
                 val mod = assets.open("$internalModBase/$fileName")
                 DownloadUtils.copyFile(mod, modOutput.outputStream())
 
                 if (isJustlandMod) {
                     preferences.setInt(PreferenceUtils.Key.JUSTLAND_MOD_VERSION, Constants.BAKED_JUSTLAND_MOD_VERSION)
+                }
+
+                if (isNodeIdsMod) {
+                    preferences.setString(PreferenceUtils.Key.NODE_IDS_VERSION, Constants.BAKED_NODE_IDS_VERSION)
                 }
 
                 println("Copied internal mod $fileName")

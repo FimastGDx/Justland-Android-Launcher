@@ -32,6 +32,13 @@ object Constants {
     // version code of the copy bundled in assets/mods, used as a fallback when offline
     const val BAKED_JUSTLAND_MOD_VERSION = 1
 
+    // mandatory Node IDs mod (geode.node-ids), updated from the official Geode index
+    const val NODE_IDS_MOD_ID = "geode.node-ids"
+    const val NODE_IDS_LATEST_VERSION_URL = "https://api.geode-sdk.org/v1/mods/$NODE_IDS_MOD_ID/versions/latest"
+
+    // version of the copy bundled in assets/mods, used as a fallback when offline
+    const val BAKED_NODE_IDS_VERSION = "1.25.1"
+
     // version code compiled into the loader this launcher expects; must match JUSTLAND_VERSION_CODE
     // in the geode fork's build-docker.yml and GEODE_CUSTOM_VERSION_CODE in loader/CMakeLists.txt
     const val BAKED_GEODE_VERSION = 3

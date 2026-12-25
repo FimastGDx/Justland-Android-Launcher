@@ -511,6 +511,29 @@ class ReleaseManager private constructor(
             Log.w("ReleaseManager", "JustLand mod update failed, keeping installed mod: ${e.message}")
         }
 
+        // Node IDs is mandatory and bundled in the launcher, so a failed update is never fatal
+        try {
+            val latestNodeIds = NodeIdsUpdater.fetchLatestVersion(httpClient)
+            if (NodeIdsUpdater.needsUpdate(applicationContext, latestNodeIds.version)) {
+                _uiState.value = ReleaseManagerState.InDownload(0, null)
+
+                NodeIdsUpdater.download(applicationContext, httpClient, latestNodeIds) { progress, outOf ->
+                    if (!skipStateUpdate) {
+                        _uiState.value = ReleaseManagerState.InDownload(progress, outOf)
+                    }
+                }
+
+                PreferenceUtils.get(applicationContext)
+                    .setString(PreferenceUtils.Key.NODE_IDS_VERSION, latestNodeIds.version)
+
+                hasUpdated = true
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("ReleaseManager", "Node IDs update failed, keeping installed mod: ${e.message}")
+        }
+
         _uiState.value = ReleaseManagerState.Finished(hasUpdated)
     }
 
